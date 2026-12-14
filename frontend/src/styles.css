@@ -79,6 +79,8 @@ select { color: #9eb2c5; background: #13283c; border: 1px solid #294159; border-
 .auth-button { width: 100%; margin-top: 4px; }
 .auth-button:disabled { opacity: .6; cursor: wait; }
 .form-error { color: #ff9e9e; background: #482b3540; border: 1px solid #8a4650; border-radius: 5px; padding: 10px; margin: 0; font-size: 12px; }
+.form-success { color: #62e6c4; background: #163d3b80; border: 1px solid #276258; border-radius: 5px; padding: 10px; margin: 0; font-size: 12px; }
+.auth-switch { width: 100%; margin-top: 18px; padding: 0; color: #62e6c4; border: 0; background: transparent; cursor: pointer; font-size: 12px; }
 .auth-footer { color: #58728b; border-top: 1px solid #20364b; margin: 30px 0 0; padding-top: 18px; font-size: 11px; text-align: center; }
 .nav-item { border: 0; width: 100%; text-align: left; cursor: pointer; background: transparent; }
 .signout { margin-left: auto; border: 0; background: transparent; color: #69849e; cursor: pointer; }
