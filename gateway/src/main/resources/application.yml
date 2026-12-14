@@ -1,11 +1,19 @@
 spring:
   application:
     name: nexusgate-gateway
+  config:
+    import: optional:file:../.env[.properties]
   cloud:
     gateway:
       server:
         webflux:
-          routes: []
+          routes:
+            - id: management-service
+              uri: ${MANAGEMENT_SERVICE_URL:http://localhost:8080}
+              predicates:
+                - Path=/management/**
+              filters:
+                - StripPrefix=1
 
 server:
   port: 8081
