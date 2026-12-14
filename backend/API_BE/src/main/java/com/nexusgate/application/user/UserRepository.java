@@ -13,4 +13,6 @@ public interface UserRepository {
 	Mono<User> findByEmail(String email);
 
 	Mono<User> findById(UUID id);
+
+	Mono<User> updateRole(UUID id, String role);
 }

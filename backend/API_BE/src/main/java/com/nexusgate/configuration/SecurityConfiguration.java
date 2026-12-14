@@ -14,6 +14,13 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import java.util.List;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
@@ -48,9 +55,21 @@ public class SecurityConfiguration {
 				.authorizeExchange(exchanges -> exchanges
 						.pathMatchers("/api/v1/system/status", "/api/v1/auth/login").permitAll()
 						.pathMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
+						.pathMatchers(HttpMethod.PUT, "/api/v1/users/*/role").hasRole("ADMIN")
 						.pathMatchers("/actuator/health/**").permitAll()
 						.anyExchange().authenticated())
-				.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> { }))
+				.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt ->
+						jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
 				.build();
+	}
+
+	@Bean
+	Converter<Jwt, reactor.core.publisher.Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
+		JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+		converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+			String role = jwt.getClaimAsString("role");
+			return role == null ? List.of() : List.of(new SimpleGrantedAuthority("ROLE_" + role));
+		});
+		return new ReactiveJwtAuthenticationConverterAdapter(converter);
 	}
 }
