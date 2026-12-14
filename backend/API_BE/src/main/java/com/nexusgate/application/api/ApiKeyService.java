@@ -3,6 +3,7 @@ package com.nexusgate.application.api;
 import com.nexusgate.domain.api.ApiKey;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.Locale;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
@@ -33,6 +34,15 @@ public class ApiKeyService {
 		ApiKeyGenerator.GeneratedApiKey generated = apiKeyGenerator.generate();
 		return apiKeyRepository.save(apiId, generated.keyPrefix(), generated.keyHash())
 				.map(saved -> new CreatedApiKey(generated.rawKey(), saved));
+	}
+
+	public Mono<Void> revoke(String slug, UUID keyId) {
+		return apiDefinitionRepository.findBySlug(slug.trim().toLowerCase(Locale.ROOT))
+				.switchIfEmpty(Mono.error(new ApiNotFoundException()))
+				.flatMap(api -> apiKeyRepository.revoke(api.id(), keyId))
+				.flatMap(revoked -> revoked
+						? Mono.empty()
+						: Mono.error(new ApiKeyNotFoundException()));
 	}
 
 	public record CreatedApiKey(String rawKey, ApiKey storedKey) {

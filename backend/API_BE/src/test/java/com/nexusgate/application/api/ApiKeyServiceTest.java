@@ -43,4 +43,20 @@ class ApiKeyServiceTest {
 		assertThat(result.storedKey()).isEqualTo(stored);
 		verify(keyRepository).save(apiId, "ng_raw-secre", "hashed-secret");
 	}
+
+	@Test
+	void revokesAnExistingKey() {
+		UUID apiId = UUID.randomUUID();
+		UUID keyId = UUID.randomUUID();
+		ApiDefinition api = new ApiDefinition(
+				apiId, "Orders API", "orders-api", null, "https://api.example.com", "ACTIVE",
+				Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2026-01-01T00:00:00Z")
+		);
+		when(apiRepository.findBySlug("orders-api")).thenReturn(Mono.just(api));
+		when(keyRepository.revoke(apiId, keyId)).thenReturn(Mono.just(true));
+
+		service.revoke("orders-api", keyId).block();
+
+		verify(keyRepository).revoke(apiId, keyId);
+	}
 }

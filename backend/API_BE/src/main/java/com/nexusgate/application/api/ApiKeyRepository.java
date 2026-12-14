@@ -7,4 +7,6 @@ import reactor.core.publisher.Mono;
 public interface ApiKeyRepository {
 
 	Mono<ApiKey> save(UUID apiId, String keyPrefix, String keyHash);
+
+	Mono<Boolean> revoke(UUID apiId, UUID keyId);
 }

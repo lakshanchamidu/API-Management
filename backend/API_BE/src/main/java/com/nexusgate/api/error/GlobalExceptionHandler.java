@@ -5,6 +5,7 @@ import com.nexusgate.application.user.InvalidCredentialsException;
 import com.nexusgate.application.api.ApiAlreadyExistsException;
 import com.nexusgate.application.api.InvalidTargetUrlException;
 import com.nexusgate.application.api.ApiNotFoundException;
+import com.nexusgate.application.api.ApiKeyNotFoundException;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
@@ -95,6 +96,14 @@ public class GlobalExceptionHandler {
 			ServerWebExchange exchange
 	) {
 		return buildResponse(HttpStatus.NOT_FOUND, "API_NOT_FOUND", "API definition was not found", exchange);
+	}
+
+	@ExceptionHandler(ApiKeyNotFoundException.class)
+	public ResponseEntity<ApiErrorResponse> handleApiKeyNotFound(
+			ApiKeyNotFoundException exception,
+			ServerWebExchange exchange
+	) {
+		return buildResponse(HttpStatus.NOT_FOUND, "API_KEY_NOT_FOUND", "API key was not found", exchange);
 	}
 
 	@ExceptionHandler(Exception.class)

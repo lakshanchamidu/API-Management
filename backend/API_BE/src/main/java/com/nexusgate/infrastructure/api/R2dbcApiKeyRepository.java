@@ -36,4 +36,18 @@ public class R2dbcApiKeyRepository implements ApiKeyRepository {
 				))
 				.one();
 	}
+
+	@Override
+	public Mono<Boolean> revoke(UUID apiId, UUID keyId) {
+		return databaseClient.sql("""
+				UPDATE api_keys
+				SET revoked_at = CURRENT_TIMESTAMP
+				WHERE id = :keyId AND api_id = :apiId AND revoked_at IS NULL
+				""")
+				.bind("keyId", keyId)
+				.bind("apiId", apiId)
+				.fetch()
+				.rowsUpdated()
+				.map(rowsUpdated -> rowsUpdated > 0);
+	}
 }
