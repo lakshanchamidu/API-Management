@@ -1,14 +1,15 @@
 package com.nexusgate.api.api;
 
+import com.nexusgate.application.api.ApiKeyService;
 import com.nexusgate.application.api.ApiRegistrationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -21,9 +22,11 @@ import reactor.core.publisher.Flux;
 public class ApiRegistrationController {
 
 	private final ApiRegistrationService apiRegistrationService;
+	private final ApiKeyService apiKeyService;
 
-	public ApiRegistrationController(ApiRegistrationService apiRegistrationService) {
+	public ApiRegistrationController(ApiRegistrationService apiRegistrationService, ApiKeyService apiKeyService) {
 		this.apiRegistrationService = apiRegistrationService;
+		this.apiKeyService = apiKeyService;
 	}
 
 	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -58,5 +61,11 @@ public class ApiRegistrationController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public Mono<Void> delete(@PathVariable String slug) {
 		return apiRegistrationService.delete(slug);
+	}
+
+	@PostMapping(value = "/{slug}/keys", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseStatus(HttpStatus.CREATED)
+	public Mono<ApiKeyResponse> generateApiKey(@PathVariable String slug) {
+		return apiKeyService.generateForApi(slug).map(ApiKeyResponse::from);
 	}
 }
