@@ -6,6 +6,7 @@ import java.util.UUID;
 import java.util.Locale;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.Flux;
 
 @Service
 public class ApiKeyService {
@@ -28,6 +29,12 @@ public class ApiKeyService {
 		return apiDefinitionRepository.findBySlug(slug.trim().toLowerCase(Locale.ROOT))
 				.switchIfEmpty(Mono.error(new ApiNotFoundException()))
 				.flatMap(api -> saveGeneratedKey(api.id()));
+	}
+
+	public Flux<ApiKey> findForApi(String slug) {
+		return apiDefinitionRepository.findBySlug(slug.trim().toLowerCase(Locale.ROOT))
+				.switchIfEmpty(Mono.error(new ApiNotFoundException()))
+				.flatMapMany(api -> apiKeyRepository.findByApiId(api.id()));
 	}
 
 	private Mono<CreatedApiKey> saveGeneratedKey(UUID apiId) {

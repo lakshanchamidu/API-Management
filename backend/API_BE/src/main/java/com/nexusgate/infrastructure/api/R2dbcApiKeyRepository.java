@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.Flux;
 
 @Repository
 public class R2dbcApiKeyRepository implements ApiKeyRepository {
@@ -49,6 +50,26 @@ public class R2dbcApiKeyRepository implements ApiKeyRepository {
 				.fetch()
 				.rowsUpdated()
 				.map(rowsUpdated -> rowsUpdated > 0);
+	}
+
+	@Override
+	public Flux<ApiKey> findByApiId(UUID apiId) {
+		return databaseClient.sql("""
+				SELECT id, api_id, key_prefix, created_at, expires_at, revoked_at
+				FROM api_keys
+				WHERE api_id = :apiId
+				ORDER BY created_at DESC
+				""")
+				.bind("apiId", apiId)
+				.map((row, metadata) -> new ApiKey(
+						row.get("id", UUID.class),
+						row.get("api_id", UUID.class),
+						row.get("key_prefix", String.class),
+						row.get("created_at", java.time.Instant.class),
+						row.get("expires_at", java.time.Instant.class),
+						row.get("revoked_at", java.time.Instant.class)
+				))
+				.all();
 	}
 
 	@Override

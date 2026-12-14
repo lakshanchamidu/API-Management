@@ -70,6 +70,11 @@ public class ApiRegistrationController {
 		return apiKeyService.generateForApi(slug).map(ApiKeyResponse::from);
 	}
 
+	@GetMapping(value = "/{slug}/keys", produces = MediaType.APPLICATION_JSON_VALUE)
+	public Flux<ApiKeySummaryResponse> findApiKeys(@PathVariable String slug) {
+		return apiKeyService.findForApi(slug).map(ApiKeySummaryResponse::from);
+	}
+
 	@DeleteMapping("/{slug}/keys/{keyId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public Mono<Void> revokeApiKey(@PathVariable String slug, @PathVariable UUID keyId) {
