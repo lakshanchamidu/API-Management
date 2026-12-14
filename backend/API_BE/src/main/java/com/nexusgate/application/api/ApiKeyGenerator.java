@@ -18,10 +18,10 @@ public class ApiKeyGenerator {
 		secureRandom.nextBytes(randomBytes);
 		String rawKey = PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
 		String keyPrefix = rawKey.substring(0, 12);
-		return new GeneratedApiKey(rawKey, keyPrefix, sha256(rawKey));
+		return new GeneratedApiKey(rawKey, keyPrefix, hash(rawKey));
 	}
 
-	private String sha256(String value) {
+	public String hash(String value) {
 		try {
 			byte[] digest = MessageDigest.getInstance("SHA-256")
 					.digest(value.getBytes(StandardCharsets.UTF_8));
