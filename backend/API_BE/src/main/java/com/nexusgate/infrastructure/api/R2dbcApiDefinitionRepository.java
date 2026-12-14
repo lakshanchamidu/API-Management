@@ -70,4 +70,25 @@ public class R2dbcApiDefinitionRepository implements ApiDefinitionRepository {
 				))
 				.all();
 	}
+
+	@Override
+	public Mono<ApiDefinition> findBySlug(String slug) {
+		return databaseClient.sql("""
+				SELECT id, name, slug, description, target_url, status, created_at, updated_at
+				FROM api_definitions
+				WHERE slug = :slug
+				""")
+				.bind("slug", slug)
+				.map((row, metadata) -> new ApiDefinition(
+						row.get("id", UUID.class),
+						row.get("name", String.class),
+						row.get("slug", String.class),
+						row.get("description", String.class),
+						row.get("target_url", String.class),
+						row.get("status", String.class),
+						row.get("created_at", java.time.Instant.class),
+						row.get("updated_at", java.time.Instant.class)
+				))
+				.one();
+	}
 }

@@ -34,4 +34,9 @@ public class ApiRegistrationService {
 	public Flux<ApiDefinition> findAll() {
 		return apiDefinitionRepository.findAll();
 	}
+
+	public Mono<ApiDefinition> findBySlug(String slug) {
+		return apiDefinitionRepository.findBySlug(slug.trim().toLowerCase(Locale.ROOT))
+				.switchIfEmpty(Mono.error(new ApiNotFoundException()));
+	}
 }

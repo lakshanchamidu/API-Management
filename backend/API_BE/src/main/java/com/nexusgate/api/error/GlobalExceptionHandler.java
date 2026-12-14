@@ -4,6 +4,7 @@ import com.nexusgate.application.user.UserAlreadyExistsException;
 import com.nexusgate.application.user.InvalidCredentialsException;
 import com.nexusgate.application.api.ApiAlreadyExistsException;
 import com.nexusgate.application.api.InvalidTargetUrlException;
+import com.nexusgate.application.api.ApiNotFoundException;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
@@ -86,6 +87,14 @@ public class GlobalExceptionHandler {
 			ServerWebExchange exchange
 	) {
 		return buildResponse(HttpStatus.BAD_REQUEST, "INVALID_TARGET_URL", "The target URL is not allowed", exchange);
+	}
+
+	@ExceptionHandler(ApiNotFoundException.class)
+	public ResponseEntity<ApiErrorResponse> handleApiNotFound(
+			ApiNotFoundException exception,
+			ServerWebExchange exchange
+	) {
+		return buildResponse(HttpStatus.NOT_FOUND, "API_NOT_FOUND", "API definition was not found", exchange);
 	}
 
 	@ExceptionHandler(Exception.class)

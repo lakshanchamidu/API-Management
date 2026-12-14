@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -34,5 +35,10 @@ public class ApiRegistrationController {
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 	public Flux<ApiDefinitionResponse> findAll() {
 		return apiRegistrationService.findAll().map(ApiDefinitionResponse::from);
+	}
+
+	@GetMapping(value = "/{slug}", produces = MediaType.APPLICATION_JSON_VALUE)
+	public Mono<ApiDefinitionResponse> findBySlug(@PathVariable String slug) {
+		return apiRegistrationService.findBySlug(slug).map(ApiDefinitionResponse::from);
 	}
 }

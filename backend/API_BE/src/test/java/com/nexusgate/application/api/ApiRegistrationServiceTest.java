@@ -44,4 +44,17 @@ class ApiRegistrationServiceTest {
 
 		assertThat(result).containsExactly(api);
 	}
+
+	@Test
+	void findsAnApiByNormalizedSlug() {
+		ApiDefinition api = new ApiDefinition(
+				UUID.randomUUID(), "Orders API", "orders-api", null, "https://api.example.com",
+				"ACTIVE", Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2026-01-01T00:00:00Z")
+		);
+		when(repository.findBySlug("orders-api")).thenReturn(Mono.just(api));
+
+		ApiDefinition result = service.findBySlug(" ORDERS-API ").block();
+
+		assertThat(result).isEqualTo(api);
+	}
 }

@@ -11,4 +11,6 @@ public interface ApiDefinitionRepository {
 	Mono<Boolean> existsBySlug(String slug);
 
 	Flux<ApiDefinition> findAll();
+
+	Mono<ApiDefinition> findBySlug(String slug);
 }
