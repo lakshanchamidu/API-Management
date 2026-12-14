@@ -2,6 +2,7 @@ package com.nexusgate.api.error;
 
 import com.nexusgate.application.user.UserAlreadyExistsException;
 import com.nexusgate.application.user.InvalidCredentialsException;
+import com.nexusgate.application.user.UserNotFoundException;
 import com.nexusgate.application.api.ApiAlreadyExistsException;
 import com.nexusgate.application.api.InvalidTargetUrlException;
 import com.nexusgate.application.api.ApiNotFoundException;
@@ -72,6 +73,14 @@ public class GlobalExceptionHandler {
 				"Invalid email or password",
 				exchange
 		);
+	}
+
+	@ExceptionHandler(UserNotFoundException.class)
+	public ResponseEntity<ApiErrorResponse> handleUserNotFound(
+			UserNotFoundException exception,
+			ServerWebExchange exchange
+	) {
+		return buildResponse(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User was not found", exchange);
 	}
 
 	@ExceptionHandler(ApiAlreadyExistsException.class)

@@ -68,4 +68,23 @@ public class R2dbcUserRepository implements UserRepository {
 				))
 				.one();
 	}
+
+	@Override
+	public Mono<User> findById(UUID id) {
+		return databaseClient.sql("""
+				SELECT id, email, display_name, password_hash, role, created_at
+				FROM users
+				WHERE id = :id
+				""")
+				.bind("id", id)
+				.map((row, metadata) -> new User(
+						row.get("id", UUID.class),
+						row.get("email", String.class),
+						row.get("display_name", String.class),
+						row.get("password_hash", String.class),
+						row.get("role", String.class),
+						row.get("created_at", java.time.Instant.class)
+				))
+				.one();
+	}
 }

@@ -2,6 +2,7 @@ package com.nexusgate.application.user;
 
 import com.nexusgate.domain.user.User;
 import reactor.core.publisher.Mono;
+import java.util.UUID;
 
 public interface UserRepository {
 
@@ -10,4 +11,6 @@ public interface UserRepository {
 	Mono<Boolean> existsByEmail(String email);
 
 	Mono<User> findByEmail(String email);
+
+	Mono<User> findById(UUID id);
 }
