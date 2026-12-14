@@ -1,0 +1,11 @@
+package com.nexusgate.application.user;
+
+import com.nexusgate.domain.user.User;
+import reactor.core.publisher.Mono;
+
+public interface UserRepository {
+
+	Mono<User> save(String email, String displayName, String passwordHash);
+
+	Mono<Boolean> existsByEmail(String email);
+}
