@@ -65,5 +65,20 @@ select { color: #9eb2c5; background: #13283c; border: 1px solid #294159; border-
 .activity-dot { width: 8px; height: 8px; border-radius: 50%; background: #62e6c4; box-shadow: 0 0 0 4px #173b3b; }
 .activity-dot.info { background: #72aaff; box-shadow: 0 0 0 4px #1d3657; }
 .activity-dot.warning { background: #f3bd6b; box-shadow: 0 0 0 4px #4d3b24; }
+.profile-button { border: 0; cursor: pointer; }
+.auth-shell { min-height: 100vh; display: grid; place-items: center; padding: 24px; position: relative; overflow: hidden; background: radial-gradient(circle at 50% 0%, #173451 0, transparent 42%), #08111f; }
+.auth-glow { position: absolute; width: 420px; height: 420px; border: 1px solid #62e6c41c; border-radius: 50%; box-shadow: 0 0 0 60px #62e6c409, 0 0 0 120px #62e6c405; }
+.auth-card { width: min(100%, 420px); padding: 40px; position: relative; border: 1px solid #294159; border-radius: 14px; background: #0d1b2bf2; box-shadow: 0 22px 60px #0000004d; }
+.auth-brand { padding: 0; margin-bottom: 55px; }
+.auth-card h1 { font-size: 32px; margin-top: 12px; }
+.auth-copy { font-size: 14px; line-height: 1.6; margin: 10px 0 30px; }
+.auth-form { display: grid; gap: 18px; }
+.auth-form label { display: grid; gap: 8px; color: #b4c5d4; font-size: 12px; font-weight: 600; }
+.auth-form input { width: 100%; padding: 12px 13px; color: #e8f0f7; border: 1px solid #294159; border-radius: 6px; outline: none; background: #091522; font-size: 14px; }
+.auth-form input:focus { border-color: #62e6c4; box-shadow: 0 0 0 3px #62e6c41a; }
+.auth-button { width: 100%; margin-top: 4px; }
+.auth-button:disabled { opacity: .6; cursor: wait; }
+.form-error { color: #ff9e9e; background: #482b3540; border: 1px solid #8a4650; border-radius: 5px; padding: 10px; margin: 0; font-size: 12px; }
+.auth-footer { color: #58728b; border-top: 1px solid #20364b; margin: 30px 0 0; padding-top: 18px; font-size: 11px; text-align: center; }
 @media (max-width: 1000px) { .sidebar { width: 210px; } .main-content { padding: 28px; } .metric-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 700px) { .sidebar { display: none; } .main-content { padding: 24px 18px; } .topbar-actions .environment { display: none; } .welcome-row { align-items: flex-start; gap: 20px; flex-direction: column; } .content-grid { grid-template-columns: 1fr; } }

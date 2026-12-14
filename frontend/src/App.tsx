@@ -1,5 +1,8 @@
 import { Activity, BarChart3, Boxes, KeyRound, LayoutDashboard, Network, Settings, ShieldCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { getAccessToken, login, logout } from './api/auth'
 
 const navigation = [
   { label: 'Overview', icon: LayoutDashboard, active: true },
@@ -9,6 +12,12 @@ const navigation = [
 ]
 
 function App() {
+  const [authenticated, setAuthenticated] = useState(Boolean(getAccessToken()))
+
+  if (!authenticated) {
+    return <LoginPage onSuccess={() => setAuthenticated(true)} />
+  }
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -19,7 +28,7 @@ function App() {
       </aside>
 
       <main className="main-content">
-        <header className="topbar"><div><p className="breadcrumb">Workspace / Overview</p><h1>Good morning, Chamidu</h1></div><div className="topbar-actions"><span className="environment"><span className="status-dot" />Development</span><button className="icon-button" aria-label="Activity"><Activity size={18} /></button><div className="avatar large">CL</div></div></header>
+        <header className="topbar"><div><p className="breadcrumb">Workspace / Overview</p><h1>Good morning, Chamidu</h1></div><div className="topbar-actions"><span className="environment"><span className="status-dot" />Development</span><button className="icon-button" aria-label="Activity"><Activity size={18} /></button><button className="avatar large profile-button" onClick={() => { logout(); setAuthenticated(false) }} aria-label="Sign out">CL</button></div></header>
         <section className="welcome-row"><div><p className="section-kicker">PLATFORM OVERVIEW</p><h2>Your API platform at a glance.</h2><p className="muted">Monitor traffic, manage access and keep your services moving through one secure control plane.</p></div><button className="primary-button"><span>+</span> Register API</button></section>
 
         <section className="metric-grid"><Metric label="Total APIs" value="12" change="+2 this month" icon={<Boxes size={20} />} /><Metric label="Requests today" value="84.2K" change="+18.4% vs yesterday" icon={<Activity size={20} />} /><Metric label="Avg. latency" value="126 ms" change="-8.2% vs last week" icon={<BarChart3 size={20} />} /><Metric label="Gateway health" value="99.98%" change="All systems operational" icon={<ShieldCheck size={20} />} /></section>
@@ -28,6 +37,29 @@ function App() {
       </main>
     </div>
   )
+}
+
+function LoginPage({ onSuccess }: { onSuccess: () => void }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setLoading(true)
+    try {
+      await login(email, password)
+      onSuccess()
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to sign in')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return <div className="auth-shell"><div className="auth-glow" /><div className="auth-card"><div className="brand auth-brand"><span className="brand-mark"><Network size={18} /></span><span>Nexus<span className="brand-accent">Gate</span></span></div><p className="section-kicker">CONTROL PLANE</p><h1>Welcome back.</h1><p className="muted auth-copy">Sign in to manage your APIs, traffic and access policies.</p><form onSubmit={handleSubmit} className="auth-form"><label>Email address<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required autoComplete="email" /></label><label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" required minLength={8} autoComplete="current-password" /></label>{error && <p className="form-error">{error}</p>}<button className="primary-button auth-button" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button></form><p className="auth-footer">NexusGate API Management Platform</p></div></div>
 }
 
 function Metric({ label, value, change, icon }: { label: string; value: string; change: string; icon: ReactNode }) { return <div className="metric-card"><div className="metric-icon">{icon}</div><p className="muted">{label}</p><strong>{value}</strong><small className="change">{change}</small></div> }
