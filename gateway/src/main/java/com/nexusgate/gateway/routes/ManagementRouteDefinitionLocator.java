@@ -3,6 +3,7 @@ package com.nexusgate.gateway.routes;
 import java.net.URI;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.gateway.filter.FilterDefinition;
 import org.springframework.cloud.gateway.route.RouteDefinition;
 import org.springframework.cloud.gateway.route.RouteDefinitionLocator;
 import org.springframework.cloud.gateway.handler.predicate.PredicateDefinition;
@@ -44,6 +45,10 @@ public class ManagementRouteDefinitionLocator implements RouteDefinitionLocator 
 		definition.setId(route.id());
 		definition.setUri(URI.create(route.targetUri()));
 		definition.setPredicates(List.of(new PredicateDefinition("Path=" + route.path())));
+		FilterDefinition rateLimiter = new FilterDefinition("RequestRateLimiter");
+		rateLimiter.addArg("rate-limiter", "#{@redisRateLimiter}");
+		rateLimiter.addArg("key-resolver", "#{@ipAndRouteKeyResolver}");
+		definition.setFilters(List.of(rateLimiter));
 		return definition;
 	}
 }

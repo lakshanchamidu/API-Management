@@ -3,6 +3,11 @@ spring:
     name: nexusgate-gateway
   config:
     import: optional:file:../.env[.properties]
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
   cloud:
     gateway:
       server:
@@ -23,6 +28,9 @@ nexusgate:
     base-url: ${MANAGEMENT_SERVICE_URL:http://localhost:8080}
   gateway:
     internal-token: ${GATEWAY_INTERNAL_TOKEN}
+    rate-limit:
+      replenish-rate: ${GATEWAY_RATE_LIMIT_REPLENISH_RATE:10}
+      burst-capacity: ${GATEWAY_RATE_LIMIT_BURST_CAPACITY:20}
 
 management:
   endpoints:
