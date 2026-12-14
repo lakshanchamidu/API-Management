@@ -4,6 +4,7 @@ import com.nexusgate.domain.api.ApiDefinition;
 import java.util.Locale;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.Flux;
 
 @Service
 public class ApiRegistrationService {
@@ -28,5 +29,9 @@ public class ApiRegistrationService {
 						: apiDefinitionRepository.save(
 								name.trim(), normalizedSlug, description == null ? null : description.trim(), targetUrl.trim()
 						));
+	}
+
+	public Flux<ApiDefinition> findAll() {
+		return apiDefinitionRepository.findAll();
 	}
 }

@@ -8,6 +8,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.Flux;
 
 @Repository
 public class R2dbcApiDefinitionRepository implements ApiDefinitionRepository {
@@ -48,5 +49,25 @@ public class R2dbcApiDefinitionRepository implements ApiDefinitionRepository {
 				.map((row, metadata) -> Boolean.TRUE.equals(row.get(0, Boolean.class)))
 				.one()
 				.defaultIfEmpty(false);
+	}
+
+	@Override
+	public Flux<ApiDefinition> findAll() {
+		return databaseClient.sql("""
+				SELECT id, name, slug, description, target_url, status, created_at, updated_at
+				FROM api_definitions
+				ORDER BY created_at DESC
+				""")
+				.map((row, metadata) -> new ApiDefinition(
+						row.get("id", UUID.class),
+						row.get("name", String.class),
+						row.get("slug", String.class),
+						row.get("description", String.class),
+						row.get("target_url", String.class),
+						row.get("status", String.class),
+						row.get("created_at", java.time.Instant.class),
+						row.get("updated_at", java.time.Instant.class)
+				))
+				.all();
 	}
 }

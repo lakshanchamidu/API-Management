@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.Flux;
 
 class ApiRegistrationServiceTest {
 
@@ -29,5 +30,18 @@ class ApiRegistrationServiceTest {
 		ApiDefinition result = service.register(" Orders API ", " ORDERS-API ", null, "https://api.example.com").block();
 
 		assertThat(result.slug()).isEqualTo("orders-api");
+	}
+
+	@Test
+	void returnsAllRegisteredApis() {
+		ApiDefinition api = new ApiDefinition(
+				UUID.randomUUID(), "Orders API", "orders-api", null, "https://api.example.com",
+				"ACTIVE", Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2026-01-01T00:00:00Z")
+		);
+		when(repository.findAll()).thenReturn(Flux.just(api));
+
+		var result = service.findAll().collectList().block();
+
+		assertThat(result).containsExactly(api);
 	}
 }
