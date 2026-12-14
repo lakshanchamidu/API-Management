@@ -57,7 +57,7 @@ public class SecurityConfiguration {
 						.pathMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
 						.pathMatchers("/internal/gateway/routes").permitAll()
 						.pathMatchers(HttpMethod.PUT, "/api/v1/users/*/role").hasRole("ADMIN")
-						.pathMatchers("/actuator/health/**").permitAll()
+						.pathMatchers("/actuator/health/**", "/actuator/prometheus").permitAll()
 						.anyExchange().authenticated())
 				.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt ->
 						jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
