@@ -1,6 +1,7 @@
 package com.nexusgate.configuration;
 
 import com.nexusgate.application.audit.AuditLogRepository;
+import com.nexusgate.application.audit.AuditEventPublisher;
 import com.nexusgate.domain.audit.AuditLog;
 import java.time.Clock;
 import java.time.Duration;
@@ -19,10 +20,16 @@ import reactor.core.publisher.Mono;
 public class AuditLoggingWebFilter implements WebFilter {
 
 	private final AuditLogRepository auditLogRepository;
+	private final AuditEventPublisher auditEventPublisher;
 	private final Clock clock;
 
-	public AuditLoggingWebFilter(AuditLogRepository auditLogRepository, Clock clock) {
+	public AuditLoggingWebFilter(
+			AuditLogRepository auditLogRepository,
+			AuditEventPublisher auditEventPublisher,
+			Clock clock
+	) {
 		this.auditLogRepository = auditLogRepository;
+		this.auditEventPublisher = auditEventPublisher;
 		this.clock = clock;
 	}
 
@@ -34,7 +41,8 @@ public class AuditLoggingWebFilter implements WebFilter {
 						.cast(Authentication.class)
 						.map(Authentication::getName)
 						.defaultIfEmpty("anonymous")
-						.flatMap(actor -> saveAuditLog(exchange, startedAt, actor))
+						.flatMap(actor -> saveAuditLog(exchange, startedAt, actor)
+								.doOnNext(auditEventPublisher::publish))
 						.onErrorResume(error -> Mono.empty())
 						.then()));
 	}

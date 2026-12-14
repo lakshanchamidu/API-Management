@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.nexusgate.application.audit.AuditLogRepository;
+import com.nexusgate.application.audit.AuditEventPublisher;
 import com.nexusgate.domain.audit.AuditLog;
 import java.time.Clock;
 import java.time.Instant;
@@ -21,8 +22,9 @@ import reactor.core.publisher.Mono;
 class AuditLoggingWebFilterTest {
 
 	private final AuditLogRepository repository = mock(AuditLogRepository.class);
+	private final AuditEventPublisher eventPublisher = mock(AuditEventPublisher.class);
 	private final Clock clock = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
-	private final AuditLoggingWebFilter filter = new AuditLoggingWebFilter(repository, clock);
+	private final AuditLoggingWebFilter filter = new AuditLoggingWebFilter(repository, eventPublisher, clock);
 
 	@Test
 	void recordsRequestMetadataWithoutSensitivePayloads() {
@@ -47,5 +49,6 @@ class AuditLoggingWebFilterTest {
 		assertThat(auditLog.requestPath()).isEqualTo("/api/v1/apis");
 		assertThat(auditLog.responseStatus()).isEqualTo(201);
 		assertThat(auditLog.createdAt()).isEqualTo(clock.instant());
+		org.mockito.Mockito.verify(eventPublisher).publish(auditLog);
 	}
 }
