@@ -30,3 +30,13 @@ async function request<T>(path: string): Promise<T> {
 
 export const fetchApis = () => request<ApiDefinition[]>('/api/v1/apis')
 export const fetchUsage = () => request<UsageMetric[]>('/api/v1/analytics/usage')
+
+export async function createApi(input: { name: string; slug: string; description: string; targetUrl: string }) {
+  const response = await fetch('/api/v1/apis', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}` },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) throw new Error(response.status === 409 ? 'An API with this slug already exists' : 'Unable to register API')
+  return response.json() as Promise<ApiDefinition>
+}
