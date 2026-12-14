@@ -45,6 +45,15 @@ public class ApiKeyService {
 						: Mono.error(new ApiKeyNotFoundException()));
 	}
 
+	public Mono<CreatedApiKey> rotate(String slug, UUID keyId) {
+		return apiDefinitionRepository.findBySlug(slug.trim().toLowerCase(Locale.ROOT))
+				.switchIfEmpty(Mono.error(new ApiNotFoundException()))
+				.flatMap(api -> apiKeyRepository.revoke(api.id(), keyId)
+						.flatMap(revoked -> revoked
+								? saveGeneratedKey(api.id())
+								: Mono.error(new ApiKeyNotFoundException())));
+	}
+
 	public record CreatedApiKey(String rawKey, ApiKey storedKey) {
 	}
 }

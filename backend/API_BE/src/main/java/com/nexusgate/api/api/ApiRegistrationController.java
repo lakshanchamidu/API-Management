@@ -75,4 +75,10 @@ public class ApiRegistrationController {
 	public Mono<Void> revokeApiKey(@PathVariable String slug, @PathVariable UUID keyId) {
 		return apiKeyService.revoke(slug, keyId);
 	}
+
+	@PostMapping(value = "/{slug}/keys/{keyId}/rotate", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseStatus(HttpStatus.CREATED)
+	public Mono<ApiKeyResponse> rotateApiKey(@PathVariable String slug, @PathVariable UUID keyId) {
+		return apiKeyService.rotate(slug, keyId).map(ApiKeyResponse::from);
+	}
 }
