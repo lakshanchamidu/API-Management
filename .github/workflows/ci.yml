@@ -35,3 +35,11 @@ jobs:
 
       - name: Run tests
         run: ./gradlew clean test --no-daemon
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          tags: nexusgate:ci
