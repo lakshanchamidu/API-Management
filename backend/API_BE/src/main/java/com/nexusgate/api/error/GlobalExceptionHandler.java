@@ -1,6 +1,7 @@
 package com.nexusgate.api.error;
 
 import com.nexusgate.application.user.UserAlreadyExistsException;
+import com.nexusgate.application.user.InvalidCredentialsException;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
@@ -52,6 +53,19 @@ public class GlobalExceptionHandler {
 				HttpStatus.CONFLICT,
 				"USER_ALREADY_EXISTS",
 				"A user with this email already exists",
+				exchange
+		);
+	}
+
+	@ExceptionHandler(InvalidCredentialsException.class)
+	public ResponseEntity<ApiErrorResponse> handleInvalidCredentials(
+			InvalidCredentialsException exception,
+			ServerWebExchange exchange
+	) {
+		return buildResponse(
+				HttpStatus.UNAUTHORIZED,
+				"INVALID_CREDENTIALS",
+				"Invalid email or password",
 				exchange
 		);
 	}

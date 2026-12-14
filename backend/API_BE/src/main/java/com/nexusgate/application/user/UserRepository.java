@@ -8,4 +8,6 @@ public interface UserRepository {
 	Mono<User> save(String email, String displayName, String passwordHash);
 
 	Mono<Boolean> existsByEmail(String email);
+
+	Mono<User> findByEmail(String email);
 }
