@@ -1,0 +1,31 @@
+package com.nexusgate.api.api;
+
+import com.nexusgate.application.api.ApiRegistrationService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
+
+@RestController
+@RequestMapping("/api/v1/apis")
+public class ApiRegistrationController {
+
+	private final ApiRegistrationService apiRegistrationService;
+
+	public ApiRegistrationController(ApiRegistrationService apiRegistrationService) {
+		this.apiRegistrationService = apiRegistrationService;
+	}
+
+	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseStatus(HttpStatus.CREATED)
+	public Mono<ApiDefinitionResponse> register(@Valid @RequestBody ApiRegistrationRequest request) {
+		return apiRegistrationService
+				.register(request.name(), request.slug(), request.description(), request.targetUrl())
+				.map(ApiDefinitionResponse::from);
+	}
+}

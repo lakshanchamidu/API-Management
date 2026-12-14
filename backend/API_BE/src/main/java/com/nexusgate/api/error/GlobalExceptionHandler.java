@@ -2,6 +2,8 @@ package com.nexusgate.api.error;
 
 import com.nexusgate.application.user.UserAlreadyExistsException;
 import com.nexusgate.application.user.InvalidCredentialsException;
+import com.nexusgate.application.api.ApiAlreadyExistsException;
+import com.nexusgate.application.api.InvalidTargetUrlException;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
@@ -68,6 +70,22 @@ public class GlobalExceptionHandler {
 				"Invalid email or password",
 				exchange
 		);
+	}
+
+	@ExceptionHandler(ApiAlreadyExistsException.class)
+	public ResponseEntity<ApiErrorResponse> handleDuplicateApi(
+			ApiAlreadyExistsException exception,
+			ServerWebExchange exchange
+	) {
+		return buildResponse(HttpStatus.CONFLICT, "API_ALREADY_EXISTS", "An API with this slug already exists", exchange);
+	}
+
+	@ExceptionHandler(InvalidTargetUrlException.class)
+	public ResponseEntity<ApiErrorResponse> handleInvalidTargetUrl(
+			InvalidTargetUrlException exception,
+			ServerWebExchange exchange
+	) {
+		return buildResponse(HttpStatus.BAD_REQUEST, "INVALID_TARGET_URL", "The target URL is not allowed", exchange);
 	}
 
 	@ExceptionHandler(Exception.class)
