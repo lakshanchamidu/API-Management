@@ -13,4 +13,8 @@ public interface ApiDefinitionRepository {
 	Flux<ApiDefinition> findAll();
 
 	Mono<ApiDefinition> findBySlug(String slug);
+
+	Mono<ApiDefinition> updateBySlug(String slug, String name, String description, String targetUrl, String status);
+
+	Mono<Boolean> deleteBySlug(String slug);
 }

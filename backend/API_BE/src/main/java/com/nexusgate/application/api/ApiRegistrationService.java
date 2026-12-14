@@ -39,4 +39,30 @@ public class ApiRegistrationService {
 		return apiDefinitionRepository.findBySlug(slug.trim().toLowerCase(Locale.ROOT))
 				.switchIfEmpty(Mono.error(new ApiNotFoundException()));
 	}
+
+	public Mono<ApiDefinition> update(
+			String slug,
+			String name,
+			String description,
+			String targetUrl,
+			String status
+	) {
+		String normalizedSlug = slug.trim().toLowerCase(Locale.ROOT);
+		targetUrlValidator.validate(targetUrl);
+		return apiDefinitionRepository.updateBySlug(
+				normalizedSlug,
+				name.trim(),
+				description == null ? null : description.trim(),
+				targetUrl.trim(),
+				status
+		).switchIfEmpty(Mono.error(new ApiNotFoundException()));
+	}
+
+	public Mono<Void> delete(String slug) {
+		String normalizedSlug = slug.trim().toLowerCase(Locale.ROOT);
+		return apiDefinitionRepository.deleteBySlug(normalizedSlug)
+				.flatMap(deleted -> deleted
+						? Mono.empty()
+						: Mono.error(new ApiNotFoundException()));
+	}
 }

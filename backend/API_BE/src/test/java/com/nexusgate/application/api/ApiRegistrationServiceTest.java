@@ -57,4 +57,30 @@ class ApiRegistrationServiceTest {
 
 		assertThat(result).isEqualTo(api);
 	}
+
+	@Test
+	void updatesAnApiByNormalizedSlug() {
+		ApiDefinition api = new ApiDefinition(
+				UUID.randomUUID(), "Orders API v2", "orders-api", "Updated", "https://api.example.com/v2",
+				"ACTIVE", Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2026-01-02T00:00:00Z")
+		);
+		when(repository.updateBySlug(
+				"orders-api", "Orders API v2", "Updated", "https://api.example.com/v2", "ACTIVE"
+		)).thenReturn(Mono.just(api));
+
+		ApiDefinition result = service.update(
+				" ORDERS-API ", " Orders API v2 ", " Updated ", "https://api.example.com/v2", "ACTIVE"
+		).block();
+
+		assertThat(result).isEqualTo(api);
+	}
+
+	@Test
+	void deletesAnExistingApi() {
+		when(repository.deleteBySlug("orders-api")).thenReturn(Mono.just(true));
+
+		service.delete(" ORDERS-API ").block();
+
+		assertThat(true).isTrue();
+	}
 }

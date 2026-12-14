@@ -91,4 +91,48 @@ public class R2dbcApiDefinitionRepository implements ApiDefinitionRepository {
 				))
 				.one();
 	}
+
+	@Override
+	public Mono<ApiDefinition> updateBySlug(
+			String slug,
+			String name,
+			String description,
+			String targetUrl,
+			String status
+	) {
+		var query = databaseClient.sql("""
+				UPDATE api_definitions
+				SET name = :name,
+				    description = :description,
+				    target_url = :targetUrl,
+				    status = :status,
+				    updated_at = CURRENT_TIMESTAMP
+				WHERE slug = :slug
+				RETURNING id, name, slug, description, target_url, status, created_at, updated_at
+				""")
+				.bind("slug", slug)
+				.bind("name", name)
+				.bind("targetUrl", targetUrl)
+				.bind("status", status);
+		query = description == null ? query.bindNull("description", String.class) : query.bind("description", description);
+		return query.map((row, metadata) -> new ApiDefinition(
+				row.get("id", UUID.class),
+				row.get("name", String.class),
+				row.get("slug", String.class),
+				row.get("description", String.class),
+				row.get("target_url", String.class),
+				row.get("status", String.class),
+				row.get("created_at", java.time.Instant.class),
+				row.get("updated_at", java.time.Instant.class)
+		)).one();
+	}
+
+	@Override
+	public Mono<Boolean> deleteBySlug(String slug) {
+		return databaseClient.sql("DELETE FROM api_definitions WHERE slug = :slug")
+				.bind("slug", slug)
+				.fetch()
+				.rowsUpdated()
+				.map(rowsUpdated -> rowsUpdated > 0);
+	}
 }

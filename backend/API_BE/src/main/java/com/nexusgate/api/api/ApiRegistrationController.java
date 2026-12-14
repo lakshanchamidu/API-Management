@@ -7,6 +7,8 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -40,5 +42,21 @@ public class ApiRegistrationController {
 	@GetMapping(value = "/{slug}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public Mono<ApiDefinitionResponse> findBySlug(@PathVariable String slug) {
 		return apiRegistrationService.findBySlug(slug).map(ApiDefinitionResponse::from);
+	}
+
+	@PutMapping(value = "/{slug}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public Mono<ApiDefinitionResponse> update(
+			@PathVariable String slug,
+			@Valid @RequestBody ApiUpdateRequest request
+	) {
+		return apiRegistrationService
+				.update(slug, request.name(), request.description(), request.targetUrl(), request.status())
+				.map(ApiDefinitionResponse::from);
+	}
+
+	@DeleteMapping("/{slug}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public Mono<Void> delete(@PathVariable String slug) {
+		return apiRegistrationService.delete(slug);
 	}
 }
