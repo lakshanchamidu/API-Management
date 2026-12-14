@@ -55,7 +55,7 @@ public class SecurityConfiguration {
 				.authorizeExchange(exchanges -> exchanges
 						.pathMatchers("/api/v1/system/status", "/api/v1/auth/login").permitAll()
 						.pathMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
-						.pathMatchers("/internal/gateway/routes").permitAll()
+						.pathMatchers("/internal/gateway/routes", "/internal/gateway/api-keys/validate").permitAll()
 						.pathMatchers(HttpMethod.PUT, "/api/v1/users/*/role").hasRole("ADMIN")
 						.pathMatchers("/actuator/health/**", "/actuator/prometheus").permitAll()
 						.anyExchange().authenticated())
